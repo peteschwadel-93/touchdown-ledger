@@ -371,9 +371,9 @@ function meter(p,max){return '<span class="meter"><i style="width:'+Math.min(100
 function seg(id,opts,cur){return '<span class="seg" id="'+id+'">'+opts.map(function(o){return '<button data-v="'+esc(o[0])+'" aria-pressed="'+(String(o[0])===String(cur))+'">'+esc(o[1])+"</button>"}).join("")+"</span>"}
 function weeks(){var w=[];D.sched.forEach(function(g){if(w.indexOf(g.wk)<0)w.push(g.wk)});return w}
 function liveRes(r){var L=(D.live||{})[r.g];if(!L)return null;var k=norm(r.n);return{td:(L.td||{})[k]||0,first:L.first===k,final:L.st==="post"}}
-function cardLive(r){var g=gm(r.g);return{live:1,t8:r.t8,l4:r.l4,d2:r.d2,t8f:r.t8f,l4f:r.l4f,d2f:r.d2f,two:r._two,p2:r._p2,tp:r._tp,tev:r._tev,tk:r._tk,key:r.g+"|"+r.id,row:r,n:r.n,t:r.t,o:r.o,pos:r.pos,p:r.p,pr:r._pr,ev:r._ev,pf:r.pf,fp:r._fp,fev:r._fev,home:g.h===r.t,when:g.t,res:liveRes(r),pick:r._pick,ls:r._ls}}
+function cardLive(r){var g=gm(r.g);return{live:1,k5:r.k5,t8:r.t8,l4:r.l4,d2:r.d2,t8f:r.t8f,l4f:r.l4f,d2f:r.d2f,two:r._two,p2:r._p2,tp:r._tp,tev:r._tev,tk:r._tk,key:r.g+"|"+r.id,row:r,n:r.n,t:r.t,o:r.o,pos:r.pos,p:r.p,pr:r._pr,ev:r._ev,pf:r.pf,fp:r._fp,fev:r._fev,home:g.h===r.t,when:g.t,res:liveRes(r),pick:r._pick,ls:r._ls}}
 function cardPast(r){var sp=pastPrice(r),fp=firstPrice(r),d=sp?dec(sp[0]):null,e=d?r[7]*d-1:null,t2=twoPrice(r),d2=t2?dec(t2[0]):null,q2=two(r[7],r[6],r[15]),e2=d2?q2*d2-1:null;
-  var ff=Array.isArray(r[16])?r[16]:[];return{t8:r[12],l4:r[13],d2:r[14],t8f:ff[0],l4f:ff[1],d2f:ff[2],two:isTwo(q2,d2,e2),p2:q2,tp:t2?{a:t2[0],bk:t2[1]}:null,tev:e2,tk:d2?e2/(d2-1):null,n:r[3],t:r[4],o:r[5],pos:r[6],home:String(r[2]).split("_")[3]===r[4],p:r[7],pr:sp?{a:sp[0],bk:sp[1]}:null,ev:e,pf:r[10],fp:fp?{a:fp[0],bk:fp[1]}:null,fev:fp&&r[10]!=null?r[10]*dec(fp[0])-1:null,res:{td:r[9]||r[8],first:!!r[11],final:true},pick:!!(d&&r[7]>=PK.p&&e>=PK.lo&&e<=PK.hi),ls:!!(d&&!(r[7]>=PK.p&&e>=PK.lo&&e<=PK.hi)&&isLong(r[7],d,e))}}
+  var ff=Array.isArray(r[16])?r[16]:[];return{k5:r[17],t8:r[12],l4:r[13],d2:r[14],t8f:ff[0],l4f:ff[1],d2f:ff[2],two:isTwo(q2,d2,e2),p2:q2,tp:t2?{a:t2[0],bk:t2[1]}:null,tev:e2,tk:d2?e2/(d2-1):null,n:r[3],t:r[4],o:r[5],pos:r[6],home:String(r[2]).split("_")[3]===r[4],p:r[7],pr:sp?{a:sp[0],bk:sp[1]}:null,ev:e,pf:r[10],fp:fp?{a:fp[0],bk:fp[1]}:null,fev:fp&&r[10]!=null?r[10]*dec(fp[0])-1:null,res:{td:r[9]||r[8],first:!!r[11],final:true},pick:!!(d&&r[7]>=PK.p&&e>=PK.lo&&e<=PK.hi),ls:!!(d&&!(r[7]>=PK.p&&e>=PK.lo&&e<=PK.hi)&&isLong(r[7],d,e))}}
 /* every Ledger pick of a week: games still to come (live model) plus games already in the books (graded rows) */
 /* The n best of an already-sorted list, with membership fixed at each game's kickoff: flag 1 = was on the list when his game started (keeps his
    place), 0 = was not (cannot be added later), none = game still to come, or kicked off before places were recorded. A player with no flag joins
@@ -400,7 +400,7 @@ function dropHtml(base,wk){var list=((D.seen||{})[D.season+"|"+wk+"|"+dropKind(b
 function pickRate(p){return p<0.5?0.2:0.03}
 function heldN(list,n,flag,X){var plain=S.book!=="best"&&S.book!=="FanDuel",fl=list.map(function(c){return plain?null:flag(c)}),elig=list.filter(function(c,i){return fl[i]!==0}),topn;
   if(!X||!X.nu)topn=elig.slice(0,n);
-  else if(X.gh){topn=elig.filter(function(c,i){var e=i;X.gh.forEach(function(q){if(q>c.p)e+=pickRate(q)});return e<n})}
+  else if(X.gh){topn=elig.filter(function(c,i){var e=i;X.gh.forEach(function(q){if(q>c.p)e+=X.r1?1:pickRate(q)});return e<n})}
   else{var hc=list.filter(function(c,i){return fl[i]===1}).length;topn=elig.slice(0,Math.max(hc,Math.ceil(n*(X.ng-X.nu)/X.ng)))}
   return list.filter(function(c,i){return fl[i]===1||(fl[i]==null&&topn.indexOf(c)>=0)})}
 function weekPicks(season,wk){var out=[],ls=[],rows=[],tw=[];
@@ -412,7 +412,13 @@ function weekPicks(season,wk){var out=[],ls=[],rows=[],tw=[];
   out.sort(function(a,b){return b.p-a.p});var top=heldN(out,8,function(c){return heldF(c,"t8")},X);top.forEach(function(c){c.top=true;if(c.row)c.row._top=true});
   ls.sort(function(a,b){return b.ev-a.ev});var lt=heldN(ls,4,function(c){return heldF(c,"l4")},Xp);lt.forEach(function(c){c.lsTop=true;if(c.row)c.row._lst=true});
   tw.sort(function(a,b){return b.p-a.p});var tt=heldN(tw,4,function(c){return heldF(c,"d2")},Xp);tt.forEach(function(c){if(c.row)c.row._twt=true});
-  return{rows:rows,picks:out,top:top,ls:ls,lsTop:lt,two:tw,twoTop:tt}}
+  /* Likeliest 5 (trial): the model's five likeliest scorers with any price, locked at kickoff like the Top 8 */
+  var al=rows.map(cardLive).filter(function(c){return c.pr});(D.trk||[]).forEach(function(r){if(r[0]===season&&r[1]===wk&&!gm(r[2])){var c=cardPast(r);if(c.pr)al.push(c)}});
+  al.sort(function(a,b){return b.p-a.p});var k5=heldN(al,5,function(c){return c.k5},{nu:X.nu,ng:X.ng,gh:X.gh,r1:1});
+  return{rows:rows,picks:out,top:top,ls:ls,lsTop:lt,two:tw,twoTop:tt,k5:k5}}
+/* Likeliest 5 record for the season: graded at the best price, anytime, one unit each */
+function k5Graded(){var by={},out=[];gradeAll((D.trk||[]).filter(function(r){return r[0]===D.season})).forEach(function(b){(by[b.r[1]]=by[b.r[1]]||[]).push(b)});
+  Object.keys(by).forEach(function(w){out=out.concat(heldN(by[w].sort(function(a,b){return b.r[7]-a.r[7]}),5,function(b){return b.r[17]}))});return out}
 function poolWk(wk){return weekPicks(D.season,wk).rows}
 function plOf(c){return !c.res||!c.pr?null:c.res.td>0?dec(c.pr.a)-1:c.res.final?-1:null}
 function pcard(c,i){var r=c.res,st=r&&r.first?"first":r&&r.td>0?"hit":r&&r.final?"miss":r?"live":"";if(r&&r.td>=2)st+=" multi";
@@ -470,6 +476,10 @@ function vPicks(){
   if(S.hs===D.season)h+=dropHtml("t8",S.hw);
   if(isLive)h+=priceHelp();
   h+="</section>";
+  if(W.k5.length){var k5d=W.k5.filter(function(c){return plOf(c)!=null}),k5u=0;k5d.forEach(function(c){k5u+=plOf(c)});
+    h+='<section class="panel"><div class="phead"><h2>Likeliest 5 · trial</h2><div class="filters">'+(k5d.length?'<span class="tag">'+k5d.filter(function(c){return c.res.td>0}).length+" of "+k5d.length+" scored · "+(k5u>=0?"+":"")+f2(k5u,1)+"u</span>":"")+'</div></div>'+
+      '<p class="note">The five players the model thinks likeliest to score, at any price, whatever the edge: mostly lead backs at short prices. On the season so far this was the one way of picking touchdowns that made money in weeks 1–6, weeks 7–12 and in 2025 (about +10% a bet over 170 bets), while ranking by value flipped from big wins in 2025 to big losses this year. Small wins, steady rather than exciting, and still a trial: it locks at kickoff like the Top 8 and is tracked apart from the net units.</p>'+
+      '<div class="pcards">'+W.k5.map(pcard).join("")+"</div></section>"}
   var lrec=longRecord();
   var twd=W.twoTop.filter(function(c){return plOf(c)!=null}),twu=0;twd.forEach(function(c){twu+=plOf(c)});
   h+='<section class="panel"><div class="phead"><h2>2+ touchdowns · experimental</h2><div class="filters">'+(twd.length?'<span class="tag">'+twd.filter(function(c){return c.res.td>0}).length+" of "+twd.length+" hit · "+(twu>=0?"+":"")+f2(twu,1)+"u</span>":"")+"</div></div>"+
@@ -689,6 +699,8 @@ function vMovers(){
 /* ---------- Receptions tab: picks, ladder watch, parlay ideas, research table ---------- */
 var _rrow;function recRow(g,id){if(!_rrow){_rrow={};((D.recb||{}).rows||[]).forEach(function(x){_rrow[x.g+"|"+x.id]=x})}return _rrow[g+"|"+id]}
 function catTag(gid,t,n,line){var c=catches(gid,t,n);if(c.n==null)return"";var cls=line!=null?(c.n>line?" w":c.fin?" l":""):"";return ' <span class="tag'+(c.fin?cls:" lv")+'">'+(c.fin?"":'<i class="ldot"></i>')+c.n+" rec"+(c.fin?"":" · live")+"</span>"}
+function rrRes(p){var c=catches(p.g,p.t,p.n);if(c.n==null)return null;var win=c.n>=p.k;if(!win&&!c.fin)return{open:1,n:c.n};var d_=dec(p.a);return{n:c.n,w:win?1:0,pl:win?p.u*(d_-1):-p.u}}
+function rungBoard(){var B=D.recb||{};return S.book==="FanDuel"&&B.fd?B.fd:B}
 function rpRes(p){var c=catches(p.g,p.t,p.n);if(c.n==null)return null;var win=p.side==="o"?c.n>p.line:c.n<p.line,done=c.fin||(p.side==="o"&&win)||(p.side==="u"&&!win);if(!done)return{open:1,n:c.n};var d_=dec(p.a);return{n:c.n,w:win?1:0,pl:win?p.u*(d_-1):-p.u}}
 function rlRes(l){var c=catches(l.g,l.t,l.n);if(c.n==null)return null;var pl=0,hit=0,open=0;l.rungs.forEach(function(x){var won=c.n>=x[0];if(won){hit++;pl+=x[5]*(dec(x[1])-1)}else if(c.fin)pl-=x[5];else open++});return{n:c.n,hit:hit,pl:pl,open:open&&!c.fin,fin:c.fin}}
 function legSt(l){var c=catches(l.g,l.t,l.n);if(c.n==null)return"open";var m=/^(Over|Under) ([\d.]+)/.exec(l.lab),k=/^(\d+)\+/.exec(l.lab);
@@ -837,6 +849,21 @@ function vRec(){
         '<td class="n"><span class="ev '+evCls(l.te)+'">'+evTxt(l.te)+'</span> <span class="o">'+l.rungs.length+" rungs</span>"+(res?' <span class="tag">'+uTxt(res.pl)+(res.open?" · live":"")+"</span>":"")+'</td><td class="n">'+(res?res.n+(res.fin?"":" live"):"–")+"</td></tr>"});
     h+="</tbody></table></div>"}
   h+=dropHtml("lw",wk)+"</section>";
+  (function(){var RB=rungBoard(),fdB=RB!==B,rungs=(RB.rung||[]).filter(function(p_){return p_.wk===wk}),tr=recTally(rungs,rrRes);
+    var tot=function(L){var z=recTally((L||[]).filter(function(p_){return p_.wk<=wk}),rrRes);return z.n?z.w+" of "+z.n+" · "+uTxt(z.u):"–"};
+    h+='<section class="panel"><div class="phead"><h2>Rung picks · trial</h2><div class="filters">'+PL(tr,U(tr))+'<span class="tag'+(fdB?" t8":"")+'" title="Set with the Book menu at the top of the page">'+(fdB?"FanDuel board":"Best-price board")+"</span></div></div>";
+    h+='<p class="note">Single rungs instead of whole ladders: each player\'s best rung by the Ladder Watch rung rule (his first to third rung above the main line, chance 20%+, edge 10% to 40%, +1400 or shorter, no CHECK), then the three biggest edges of the week, half a unit each. Locks at kickoff; Thursday games get their share of the three. Rebuilt on this season\'s stored prices, the best-price board went 11 of 33 for about +72% a bet (+108% in weeks 1–6, where the rung rule was fitted, +29% in weeks 7–12). <b>At FanDuel\'s own rung prices it lost</b>, about −21% (−59% in weeks 7–12): FanDuel prices the higher rungs much shorter, so these are for the book with the best price. A trial, tracked apart from the net units. Season so far: best price '+tot(B.rung)+", FanDuel "+tot(B.fd&&B.fd.rung)+".</p>";
+    if(!rungs.length)h+='<p class="empty">No rung picks this week yet. They need rung prices for players who pass the rule.</p>';
+    else h+='<div class="pcards five">'+rungs.map(function(p_){var g=gm(p_.g),r=rrRes(p_),st=r&&!r.open?(r.w?"hit":"miss"):"",row=rowOf(p_.g+"|"+p_.id),d_=dec(p_.a);
+      var L=function(a,b){return '<div class="rp-l"><span>'+a+"</span><b>"+b+"</b></div>"};
+      return '<article class="pcard rp '+st+'"><div class="pc-top">'+lg(p_.t)+'<b class="rp-g">'+p_.t+" "+vsGid(p_.g,p_.t,p_.o)+'</b><span class="tag rp-side ov">'+p_.k+"+ catches</span></div>"+
+        '<div class="pc-game"><span class="tag pos">'+p_.pos+"</span>"+(g?esc(g.t):(D.kick||{})[p_.g]?esc(D.kick[p_.g]):"")+(p_.lk?' <span class="tag">Locked</span>':"")+(p_.rt?' <span class="tag" title="Rebuilt from stored prices: chosen by the same rule, not shown live at the time">Rebuilt</span>':"")+'</div>'+
+        '<div class="pc-name">'+(row?'<button class="lnk big" type="button" data-open="'+esc(p_.g+"|"+p_.id)+'">'+esc(p_.n)+"</button>":'<span class="pn">'+esc(p_.n)+"</span>")+"</div>"+(tdTag(p_.g,p_.id)?"<div>"+tdTag(p_.g,p_.id)+"</div>":"")+
+        (r?'<div><span class="tag '+(r.open?"lv":r.w?"rw":"rl")+'">'+r.n+" rec · "+(r.open?"live":r.w?"won "+uTxt(r.pl):"lost "+uTxt(r.pl))+"</span></div>":"")+
+        '<div class="rp-ls">'+L(fdB?"FanDuel price":"Best price",'<span class="px big2" data-px="'+esc(p_.g+"|"+p_.id)+"|r"+p_.k+'">'+fmtA(p_.a)+'</span> <span class="o">'+esc(p_.bk)+"</span>")+
+        L("Edge",'<span class="ev '+evCls(p_.e)+'">'+evTxt(p_.e)+"</span>")+L("Chance · fair",pct(p_.p,1)+" · "+amer(p_.p))+L("Needs",pct(1/d_,1))+L("Stake",'<span class="acc">'+f2(p_.u)+"u</span>")+"<hr>"+
+        L("Main line",f2(p_.line,1))+L("Expected catches",f2(p_.mub,2))+"</div></article>"}).join("")+"</div>";
+    h+=dropHtml("rr",wk)+"</section>"})();
   // parlay ideas
   var ex_=rzEx();h+='<section class="panel"><div class="phead"><h2>Parlay ideas</h2><div class="filters">'+(ex_.length?'<span class="o" style="font-size:12.5px">Left out:</span>'+ex_.map(function(n){return '<button class="tag rzun" type="button" data-rzun="'+esc(n)+'" title="Put '+esc(n)+' back">'+esc(n)+" ×</button>"}).join(""):"")+PL(tz,U(tz))+'<span class="tag" title="Counted in the Tracker\'s Receptions net units at the suggested stakes">experimental</span></div></div>';
   h+='<p class="note">Legs that each beat their own price, one a player and each from a different game, so the book pays the full multiplied price and the legs do not lean on each other. A leg is a main-line over or under with a '+Math.round((rule.pm||.45)*100)+'% or better chance sitting 1 to 4 points above that book\'s break-even, or a ladder rung one or two above the line with '+Math.round((rule.pr||.3)*100)+'% or better and an edge of '+Math.round((rule.plo||.1)*100)+'% to '+Math.round((rule.phi_||.4)*100)+'% there. Each idea is priced at the one book that posts every leg and pays the most. The chance multiplies the legs\' chances; edges compound, and so do misses, so the stake is an eighth of Kelly, 0.1u to 0.5u. The ideas lock when their first game starts.</p>';
@@ -988,6 +1015,10 @@ function recNet(){var B=D.recb||{};
   var run=0;
   return '<section class="panel"><div class="bsum rnet tot"><div class="net"><h4>Total total · net units · '+D.season+'</h4><b class="'+cls(net)+'">'+uTxt(net)+"</b><p>"+usd(net)+" at $"+UNIT+" a unit · "+f2(st,1)+" units staked · ROI "+evTxt(net/st)+" · "+up+" of "+ws.length+" weeks up</p></div>"+
     T("TD total","Top 8, 1u each",td,td.n+" picks · "+td.w+" scored")+T("Receptions total","all three parts",rc,f2(rc.s,1)+"u staked")+"</div>"+
+    (function(){var k=Z(),r_=Z(),rf=Z();k5Graded().forEach(function(b){k.u+=b.pl;k.s+=1;k.n++;if(b.r[8])k.w++});
+      var rr=function(L,z){(L||[]).forEach(function(p_){var r=rrRes(p_);if(!r||r.open)return;z.u+=r.pl;z.s+=p_.u;z.n++;if(r.w)z.w++})};rr(B.rung,r_);rr(B.fd&&B.fd.rung,rf);
+      return '<div class="bsum rnet"><div class="net" style="flex:1 1 100%"><h4>Trials · not in the net units</h4><p>New ways of picking under test from week 12 on; earlier weeks are rebuilt from stored prices and kickoff chances, so read those as a back-check.</p></div>'+
+        T("Likeliest 5","TD, any price, 1u each",k,k.n+" picks · "+k.w+" scored")+T("Rung picks","best price, 0.5u each",r_,r_.n+" picks · "+r_.w+" hit")+T("Rung picks","FanDuel board, 0.5u each",rf,rf.n+" picks · "+rf.w+" hit")+"</div>"})()+
     '<h3 style="margin-top:18px">Receptions, by part</h3><div class="tiles r3">'+T("Receptions picks","main lines, 1u each",part.p,part.p.n+" picks · "+part.p.w+" won")+T("Ladder watch","1u split",part.l,part.l.n+" ladders · "+part.l.w+" in profit")+T("Parlay ideas","suggested stakes",part.z,part.z.n+" parlays · "+part.z.w+" won")+"</div>"+
     '<h3 style="margin-top:18px">Week by week</h3><div class="tw fit"><table class="mini"><thead><tr><th>Week</th><th class="n">TD</th><th class="n">Receptions</th><th class="n">Total</th><th class="n k">Running</th></tr></thead><tbody>'+ws.map(function(w){var x=wk[w],t=x.t+x.r;run+=t;return "<tr><td>"+wkLab(D.season,w)+(x.bc?' <i class="o" style="font-style:normal">bc</i>':"")+'</td><td class="n '+(x.nt?cls(x.t):"o")+'">'+(x.nt?uTxt(x.t):"–")+'</td><td class="n '+(x.nr?cls(x.r):"o")+'">'+(x.nr?uTxt(x.r):"–")+'</td><td class="n '+cls(t)+'"><b>'+uTxt(t)+'</b></td><td class="n k"><span class="ev '+evCls(run/100)+'">'+uTxt(run)+"</span></td></tr>"}).join("")+"</tbody></table></div>"+
     '<p class="note" style="margin-top:14px"><b>TD</b>: one unit on each Top 8 pick at the stored pre-kickoff best price. <b>Receptions</b>: one unit on every Receptions pick, one split across each Ladder Watch ladder and each parlay idea at its suggested stake. Weeks marked <i>bc</i> have Receptions numbers rebuilt from stored prices as a back-check; the rest were recorded before kickoff. Each part has its full record further down this page and on the Receptions tab.</p></section>'}
