@@ -691,6 +691,7 @@ def make(season=None, old=None):
         v = (lk or {}).get(norm_name(row_[3]))
         row_.append(v[5] if v and len(v) > 5 and v[5] else None)      # [16] FanDuel Top 8 / long-shot / 2+ TD flags
         row_.append(v[6] if v and len(v) > 6 else None)                 # [17] Likeliest 5 flag
+        row_.append(v[7] if v and len(v) > 7 else None)                 # [18] Top 8 without WRs: [best price, FanDuel]
     try:
         # the store apply_locks just saved (prices plus the kickoff locks): saving the earlier copy here wiped the locks (Oct 17-19)
         for k_, v_ in full.items():
@@ -1284,7 +1285,7 @@ def apply_locks(sched, picks, now=None):
     member = {}
     for sfx, only in (("", None), ("f", "FanDuel")):      # held at the best price, and again at FanDuel's own prices
       for wk in {u["wk"] for u in sched}:
-        cand, ghosts, n_games, n_unpriced = [], [], 0, 0
+        cand, ghosts, ghosts_nw, n_games, n_unpriced = [], [], [], 0, 0
         for u in sched:
             if u["wk"] != wk:
                 continue
@@ -1305,6 +1306,7 @@ def apply_locks(sched, picks, now=None):
             if not started and not best:          # not priced yet (Sunday's games on a Thursday): their players still compete
                 n_unpriced += 1
                 ghosts += [r["p"] for r in by.get(u["gid"], []) if r["p"] >= 0.2]
+                ghosts_nw += [r["p"] for r in by.get(u["gid"], []) if r["p"] >= 0.2 and r.get("pos") != "WR"]
                 continue
             for r in (rec["lockrows"] if started else by.get(u["gid"], [])):
                 d = best.get(norm_name(r["n"]))
@@ -1314,10 +1316,11 @@ def apply_locks(sched, picks, now=None):
                 d2, p2 = best2.get(norm_name(r["n"])), two_chance(r["p"], r.get("pos"), r.get("T"))
                 ev2 = p2 * d2 - 1 if d2 else None
                 cand.append({"key": (u["gid"], r["id"]), "n": r["n"], "px": bestp.get(norm_name(r["n"])), "p": r["p"], "ev": ev, "pick": pick, "long": long_, "any": bool(d),
-                             "k5": r.get("k5" + sfx) if started else None,
+                             "k5": r.get("k5" + sfx) if started else None, "pw": pick and r.get("pos") != "WR", "tw": r.get("tw" + sfx) if started else None,
                              "two": bool(d2 and p2 >= 0.15), "k2": p2,          # the 2+ TD picks: the four likeliest with a price, whatever the edge
                              "t8": r.get("t8" + sfx) if started else None, "l4": r.get("l4" + sfx) if started else None, "d2": r.get("d2" + sfx) if started else None})
-        for flag, kind, n, rank in (("t8", "pick", 8, "p"), ("l4", "long", 4, "ev"), ("d2", "two", 4, "k2"), ("k5", "any", 5, "p")):
+        # tw: the Top 8 without wide receivers (from Dec 2026: WR Top 8 picks lost in 2025 and 2026, the worst position both seasons)
+        for flag, kind, n, rank in (("t8", "pick", 8, "p"), ("tw", "pw", 8, "p"), ("l4", "long", 4, "ev"), ("d2", "two", 4, "k2"), ("k5", "any", 5, "p")):
             # held players keep their place; a player whose game is still to come joins when he ranks in the best n of
             # everyone still eligible, so the list can grow past n but never drops anybody
             elig = sorted((c for c in cand if c[flag] != 0 and c[kind]), key=lambda c: -c[rank])
@@ -1326,20 +1329,20 @@ def apply_locks(sched, picks, now=None):
             elif flag == "k5":
                 # the five likeliest scorers at any price: every unpriced player above counts in full, since nearly all of them get priced
                 best_n = [c for i, c in enumerate(elig) if i + sum(1 for q in ghosts if q > c["p"]) < n]
-            elif flag == "t8":
+            elif flag in ("t8", "tw"):
                 # every player's chance is known before his price: a player is in if, counting each unpriced player above him
                 # by how often one at his chance turns out a pick (2026: about 1 in 5 from 20-50%, almost never at 50%+), he still ranks in the best 8
-                best_n = [c for i, c in enumerate(elig) if i + sum(pick_rate(q) for q in ghosts if q > c["p"]) < n]
+                best_n = [c for i, c in enumerate(elig) if i + sum(pick_rate(q) for q in (ghosts_nw if flag == "tw" else ghosts) if q > c["p"]) < n]
             else:
                 # long shots and 2+ TD rank on prices: the games priced so far get their share of the places
                 best_n = elig[:max(sum(1 for c in elig if c[flag] == 1), math.ceil(n * (n_games - n_unpriced) / n_games))]
             for c in cand:
                 if c[flag] == 1 or (c[flag] is None and any(c is x for x in best_n)):
                     member.setdefault(c["key"], {})[flag + sfx] = 1
-            if flag == "t8":
-                seen_mark(store, "t8" + sfx, wk, [{"key": c["key"][0] + "|" + c["key"][1], "g": c["key"][0], "n": c["n"], "lab": "anytime TD",
+            if flag == "tw":
+                seen_mark(store, "tw" + sfx, wk, [{"key": c["key"][0] + "|" + c["key"][1], "g": c["key"][0], "n": c["n"], "lab": "anytime TD",
                                                    "a": (c["px"] or (None, None))[0], "bk": (c["px"] or (None, None))[1]}
-                                                  for c in cand if (member.get(c["key"]) or {}).get("t8" + sfx)], live)
+                                                  for c in cand if (member.get(c["key"]) or {}).get("tw" + sfx)], live)
     out = []
     for u in sched:
         hrs = hours[u["gid"]]
@@ -1347,8 +1350,8 @@ def apply_locks(sched, picks, now=None):
         rec = store.get(u["gid"]) or {}
         if 0 < hrs <= 2 and rows:
             flags = lambda r, f: int((member.get((u["gid"], r["id"])) or {}).get(f, 0))
-            rec["lockrows"] = [dict(r, t8=flags(r, "t8"), l4=flags(r, "l4"), d2=flags(r, "d2"), t8f=flags(r, "t8f"), l4f=flags(r, "l4f"), d2f=flags(r, "d2f"), k5=flags(r, "k5")) for r in rows]
-            rec["lock"] = {norm_name(r["n"]): [r["p"], r["pf"], flags(r, "t8"), flags(r, "l4"), flags(r, "d2"), [flags(r, "t8f"), flags(r, "l4f"), flags(r, "d2f")], flags(r, "k5")] for r in rows}
+            rec["lockrows"] = [dict(r, t8=flags(r, "t8"), l4=flags(r, "l4"), d2=flags(r, "d2"), t8f=flags(r, "t8f"), l4f=flags(r, "l4f"), d2f=flags(r, "d2f"), k5=flags(r, "k5"), tw=flags(r, "tw"), twf=flags(r, "twf")) for r in rows]
+            rec["lock"] = {norm_name(r["n"]): [r["p"], r["pf"], flags(r, "t8"), flags(r, "l4"), flags(r, "d2"), [flags(r, "t8f"), flags(r, "l4f"), flags(r, "d2f")], flags(r, "k5"), [flags(r, "tw"), flags(r, "twf")]] for r in rows}
             store[u["gid"]] = rec
             u["lk"] = 1          # saved: the page can say "frozen" the moment the game kicks off
         elif hrs <= 0 and rec.get("lockrows"):
